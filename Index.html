@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro PDF/Word/JPG Tool | API-Free</title>
+<meta name="description" content="Convert PDF, Word, JPG online in browser. Merge, Split, Compress PDFs. Free & API-Free. Mobile-Friendly & Professional.">
+<style>
+/* ===== CSS Inline ===== */
+body {font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;margin:0;padding:0;background:linear-gradient(to right,#f2f2f2,#e6e6e6);}
+.container {max-width:1000px;margin:auto;padding:20px;}
+h1{text-align:center;color:#333;font-size:32px;margin-bottom:5px;}
+p.desc{text-align:center;color:#555;font-size:16px;margin-bottom:30px;}
+.tab{display:flex;flex-wrap:wrap;justify-content:center;margin-bottom:20px;}
+.tab button{background:#fff;border:2px solid #007BFF;color:#007BFF;cursor:pointer;padding:12px 20px;font-size:16px;border-radius:10px 10px 0 0;margin:2px;transition:0.3s;}
+.tab button:hover{background:#007BFF;color:#fff;}
+.tab button.active{background:#007BFF;color:#fff;}
+.tabcontent{display:none;animation:fadeIn 0.5s;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.card{background:#fff;padding:20px;border-radius:15px;box-shadow:0 4px 20px rgba(0,0,0,0.1);margin-bottom:20px;}
+.card h2{color:#007BFF;font-size:22px;margin-bottom:10px;}
+.card input[type=file]{width:100%;padding:10px;border-radius:8px;border:1px solid #ccc;margin-top:10px;}
+.convert-btn{background:linear-gradient(to right,#28a745,#218838);color:#fff;border:none;padding:12px 25px;margin-top:15px;border-radius:10px;font-size:16px;cursor:pointer;transition:0.3s;}
+.convert-btn:hover{transform:scale(1.05);}
+.status{font-size:14px;margin-top:10px;padding:10px;border-radius:8px;display:none;}
+.status.success{background:#d4edda;color:#155724;}
+.status.error{background:#f8d7da;color:#721c24;}
+.download-link{display:inline-block;margin-top:10px;padding:12px 25px;background:#007BFF;color:#fff;border-radius:10px;text-decoration:none;font-weight:bold;transition:0.3s;}
+.download-link:hover{background:#0056b3;transform:scale(1.05);}
+@media(max-width:600px){.tab{flex-direction:column;}.convert-btn,.download-link{width:100%;text-align:center;}}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Pro All-in-One PDF/Word/JPG Tool</h1>
+  <p class="desc">Convert PDF, Word, JPG files directly in browser. Merge, Split, Compress PDFs easily. 100% Free & API-Free.</p>
+
+  <div class="tab">
+    <button class="tablinks active" onclick="openTab(event,'pdfWord')">PDF → Word</button>
+    <button class="tablinks" onclick="openTab(event,'wordPdf')">Word → PDF</button>
+    <button class="tablinks" onclick="openTab(event,'pdfJpg')">PDF → JPG</button>
+    <button class="tablinks" onclick="openTab(event,'jpgPdf')">JPG → PDF</button>
+    <button class="tablinks" onclick="openTab(event,'mergeSplit')">Merge / Split</button>
+    <button class="tablinks" onclick="openTab(event,'compressPdf')">Compress PDF</button>
+  </div>
+
+  <!-- Tab Contents -->
+  <div id="pdfWord" class="tabcontent" style="display:block;">
+    <div class="card">
+      <h2>PDF → Word Converter</h2>
+      <input type="file" id="pdfToWordFile" accept=".pdf">
+      <button class="convert-btn" onclick="pdfToWord()">Convert PDF to Word</button>
+      <div id="pdfWordStatus" class="status"></div>
+    </div>
+  </div>
+
+  <div id="wordPdf" class="tabcontent">
+    <div class="card">
+      <h2>Word → PDF Converter</h2>
+      <input type="file" id="wordToPdfFile" accept=".doc,.docx">
+      <button class="convert-btn" onclick="wordToPdf()">Convert Word to PDF</button>
+      <div id="wordPdfStatus" class="status"></div>
+    </div>
+  </div>
+
+  <div id="pdfJpg" class="tabcontent">
+    <div class="card">
+      <h2>PDF → JPG Converter</h2>
+      <input type="file" id="pdfToJpgFile" accept=".pdf">
+      <button class="convert-btn" onclick="pdfToJpg()">Convert PDF to JPG</button>
+      <div id="pdfJpgStatus" class="status"></div>
+    </div>
+  </div>
+
+  <div id="jpgPdf" class="tabcontent">
+    <div class="card">
+      <h2>JPG → PDF Converter</h2>
+      <input type="file" id="jpgToPdfFile" accept="image/*" multiple>
+      <button class="convert-btn" onclick="jpgToPdf()">Convert JPG to PDF</button>
+      <div id="jpgPdfStatus" class="status"></div>
+    </div>
+  </div>
+
+  <div id="mergeSplit" class="tabcontent">
+    <div class="card">
+      <h2>Merge / Split PDF</h2>
+      <input type="file" id="mergeSplitFile" accept=".pdf" multiple>
+      <button class="convert-btn" onclick="mergeSplitPdf()">Merge PDFs</button>
+      <button class="convert-btn" onclick="splitPdf()">Split PDF</button>
+      <div id="mergeSplitStatus" class="status"></div>
+    </div>
+  </div>
+
+  <div id="compressPdf" class="tabcontent">
+    <div class="card">
+      <h2>Compress PDF</h2>
+      <input type="file" id="compressPdfFile" accept=".pdf">
+      <button class="convert-btn" onclick="compressPdf()">Compress PDF</button>
+      <div id="compressStatus" class="status"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== JS Inline ===== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/docx/7.7.0/docx.browser.js"></script>
+<script>
+function openTab(evt, tabName){
+  var i, tabcontent, tablinks;
+  tabcontent = document.getElementsByClassName("tabcontent");
+  for(i=0;i<tabcontent.length;i++){ tabcontent[i].style.display="none"; }
+  tablinks = document.getElementsByClassName("tablinks");
+  for(i=0;i<tablinks.length;i++){ tablinks[i].className = tablinks[i].className.replace(" active",""); }
+  document.getElementById(tabName).style.display="block";
+  evt.currentTarget.className += " active";
+}
+function showStatus(id,msg,type){
+  const el=document.getElementById(id);
+  el.innerText=msg;
+  el.className='status '+type;
+  el.style.display='block';
+  setTimeout(()=>{ el.style.display='none'; },4000);
+}
+
+// PDF → Word
+async function pdfToWord(){
+  const input=document.getElementById("pdfToWordFile");
+  if(!input.files.length){ showStatus("pdfWordStatus","Select PDF first!","error"); return; }
+  const file=input.files[0];
+  const arrayBuffer=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:arrayBuffer}).promise;
+  let fullText="";
+  for(let i=1;i<=pdf.numPages;i++){
+    const page=await pdf.getPage(i);
+    const content=await page.getTextContent();
+    fullText+=content.items.map(item=>item.str).join(" ")+"\n\n";
+  }
+  const { Document, Packer, Paragraph, TextRun }=window.docx;
+  const doc=new Document({sections:[{properties:{},children:[new Paragraph({children:[new TextRun(fullText)])}]}]});
+  const blob=await Packer.toBlob(doc);
+  saveAs(blob,"converted.docx");
+  showStatus("pdfWordStatus","PDF converted to Word!","success");
+}
+
+// Word → PDF
+async function wordToPdf(){
+  const input=document.getElementById("wordToPdfFile");
+  if(!input.files.length){ showStatus("wordPdfStatus","Select Word file!","error"); return; }
+  const file=input.files[0];
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const arrayBuffer=e.target.result;
+    const { jsPDF }=window.jspdf;
+    const pdfDoc=new jsPDF();
+    const textDecoder=new TextDecoder("utf-8");
+    const text=textDecoder.decode(arrayBuffer);
+    pdfDoc.text(text,10,10);
+    pdfDoc.save("converted.pdf");
+    showStatus("wordPdfStatus","Word converted to PDF!","success");
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// PDF → JPG
+async function pdfToJpg(){
+  const input=document.getElementById("pdfToJpgFile");
+  if(!input.files.length){ showStatus("pdfJpgStatus","Select PDF!","error"); return; }
+  const file=input.files[0];
+  const arrayBuffer=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+  const canvas=document.createElement("canvas");
+  const ctx=canvas.getContext("2d");
+  for(let i=1;i<=pdf.numPages;i++){
+    const page=await pdf.getPage(i);
+    const viewport=page.getViewport({scale:2});
+    canvas.width=viewport.width; canvas.height=viewport.height;
+    await page.render({canvasContext:ctx, viewport:viewport}).promise;
+    canvas.toBlob(blob=>{ saveAs(blob, `page_${i}.jpg`); },'image/jpeg',0.95);
+  }
+  showStatus("pdfJpgStatus","PDF converted to JPG!","success");
+}
+
+// JPG → PDF
+async function jpgToPdf(){
+  const input=document.getElementById("jpgToPdfFile");
+  if(!input.files.length){ showStatus("jpgPdfStatus","Select JPG(s)!","error"); return; }
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF();
+  for(let i=0;i<input.files.length;i++){
+    const file=input.files[i];
+    const imgData = await fileToDataURL(file);
+    pdf.addImage(imgData,'JPEG',10,10,180,0);
+    if(i<input.files.length-1) pdf.addPage();
+  }
+  pdf.save("converted.pdf");
+  showStatus("jpgPdfStatus","JPG(s) converted to PDF!","success");
+}
+
+function fileToDataURL(file){
+  return new Promise(resolve=>{
+    const reader=new FileReader();
+    reader.onload=e=>resolve(e.target.result);
+    reader.readAsDataURL(file);
+  });
+}
+
+// Merge / Split / Compress placeholders
+function mergeSplitPdf(){ showStatus("mergeSplitStatus","Merge function not implemented yet.","error"); }
+function splitPdf(){ showStatus("mergeSplitStatus","Split function not implemented yet.","error"); }
+function compressPdf(){ showStatus("compressStatus","Compress function not implemented yet.","error"); }
+</script>
+</body>
+</html>
